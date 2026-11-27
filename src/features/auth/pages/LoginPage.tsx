@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,10 @@ import { useAuth } from '../hooks/useAuth'
 import { getAuthErrorKey } from '../services/auth-errors'
 import { signIn } from '../services/auth-service'
 import { loginSchema, type LoginFormValues } from '../schemas/auth-schemas'
+import {
+  clearMemberCreateReloginNotice,
+  hasMemberCreateReloginNotice,
+} from '@/lib/auth/session-notices'
 
 export function LoginPage() {
   const { isConfigured, isLoading, sessionError, user } = useAuth()
@@ -19,10 +23,15 @@ export function LoginPage() {
   const { t } = useTranslation('auth')
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [memberCreateReloginRequired] = useState(hasMemberCreateReloginNotice)
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   })
+
+  useEffect(() => {
+    if (memberCreateReloginRequired) clearMemberCreateReloginNotice()
+  }, [memberCreateReloginRequired])
 
   if (isLoading) return <LoadingState label={t('loading')} />
   if (user) return <Navigate to="/member" replace />
@@ -52,6 +61,9 @@ export function LoginPage() {
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{t('login.description')}</p>
       {!isConfigured && <Feedback className="mt-5" tone="error">{t('errors.configuration')}</Feedback>}
       {sessionError && <div className="mt-5"><Feedback tone="error">{t('errors.sessionRestore')}</Feedback></div>}
+      {memberCreateReloginRequired && (
+        <div className="mt-5"><Feedback>{t('messages.adminMustSignInAgain', { ns: 'members' })}</Feedback></div>
+      )}
       {message && <div className="mt-5"><Feedback tone="error">{message}</Feedback></div>}
       <form className="mt-6 space-y-5" noValidate onSubmit={form.handleSubmit(onSubmit)}>
         <AuthField

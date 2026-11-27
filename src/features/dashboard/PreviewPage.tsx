@@ -1,13 +1,17 @@
-import { ArrowLeft, ArrowRight, Dumbbell, LayoutDashboard, UsersRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleUserRound, Dumbbell, LayoutDashboard, LoaderCircle, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/shared/ThemeSwitcher'
+import { LogoutButton } from '@/components/shared/LogoutButton'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/features/auth/hooks/useAuth'
+import { hasPermission } from '@/lib/permissions'
 
 export function PreviewPage() {
   const { t, i18n } = useTranslation(['home', 'common'])
+  const { isLoading, user, profile, permissions, permissionsError, isOwner } = useAuth()
   const ForwardArrow = i18n.dir() === 'rtl' ? ArrowLeft : ArrowRight
 
   return (
@@ -20,27 +24,20 @@ export function PreviewPage() {
             </span>
             <span>{t('common:brand')}</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <nav className="hidden items-center gap-2 sm:flex">
-              <Button asChild size="sm" variant="ghost">
-                <Link to="/login">{t('signIn')}</Link>
-              </Button>
-              <Button asChild size="sm" variant="outline">
-                <Link to="/register">{t('register')}</Link>
-              </Button>
-            </nav>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <HomeAccountNavigation
+              isAuthenticated={Boolean(user)}
+              isLoading={isLoading}
+              isOwner={isOwner}
+              permissions={permissions}
+              permissionsError={permissionsError}
+              profileName={profile?.full_name}
+              userEmail={user?.email}
+            />
             <LanguageSwitcher />
             <ThemeSwitcher />
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl justify-end gap-2 px-5 pb-3 sm:hidden">
-          <Button asChild size="sm" variant="ghost">
-            <Link to="/login">{t('signIn')}</Link>
-          </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/register">{t('register')}</Link>
-          </Button>
-        </nav>
       </header>
 
       <main className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pt-20">
@@ -99,5 +96,79 @@ export function PreviewPage() {
         </div>
       </footer>
     </div>
+  )
+}
+
+interface HomeAccountNavigationProps {
+  isLoading: boolean
+  isAuthenticated: boolean
+  isOwner: boolean
+  permissionsError: boolean
+  permissions: ReadonlySet<string>
+  profileName?: string
+  userEmail?: string
+}
+
+function HomeAccountNavigation({
+  isLoading,
+  isAuthenticated,
+  isOwner,
+  permissionsError,
+  permissions,
+  profileName,
+  userEmail,
+}: HomeAccountNavigationProps) {
+  const { t } = useTranslation(['home', 'common'])
+
+  if (isLoading) {
+    return (
+      <span className="flex h-10 items-center gap-2 px-2 text-sm text-muted-foreground" role="status">
+        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+        {t('common:loading')}
+      </span>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <nav aria-label={t('home:accountNavigation')} className="flex items-center gap-1">
+        <Button asChild size="sm" variant="ghost">
+          <Link to="/login">{t('home:signIn')}</Link>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <Link to="/register">{t('home:register')}</Link>
+        </Button>
+      </nav>
+    )
+  }
+
+  return (
+    <nav aria-label={t('home:accountNavigation')} className="flex flex-wrap items-center justify-end gap-1">
+      <span className="hidden max-w-40 truncate px-2 text-sm text-muted-foreground md:inline" title={profileName || userEmail}>
+        {profileName || userEmail}
+      </span>
+      <Button asChild size="sm" variant="ghost">
+        <Link to="/member/profile">
+          <CircleUserRound aria-hidden="true" className="size-4" />
+          {t('common:profile')}
+        </Link>
+      </Button>
+      {hasPermission(permissions, 'members.view') && (
+        <Button asChild size="sm" variant="outline">
+          <Link to="/admin/members">{t('common:members')}</Link>
+        </Button>
+      )}
+      {isOwner && (
+        <Button asChild size="sm" variant="outline">
+          <Link to="/admin/roles">{t('common:roleManagement')}</Link>
+        </Button>
+      )}
+      <LogoutButton />
+      {permissionsError && (
+        <span className="max-w-40 text-xs text-red-700 dark:text-red-300" role="alert">
+          {t('common:authorizationUnavailable')}
+        </span>
+      )}
+    </nav>
   )
 }

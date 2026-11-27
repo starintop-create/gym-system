@@ -17,7 +17,7 @@ void i18n
     lng: initialLanguage,
     fallbackLng: 'ar',
     defaultNS: 'common',
-    ns: ['common', 'home', 'auth', 'profile', 'roles'],
+    ns: ['common', 'home', 'auth', 'profile', 'roles', 'members', 'subscriptions'],
     interpolation: {
       escapeValue: false,
     },

@@ -1,6 +1,6 @@
 # Gym Management System
 
-Phase 2 adds Supabase authentication, self-service profiles, protected routing, and database-enforced role permissions to the Phase 1 React + TypeScript application. The existing Arabic/English, RTL/LTR, theme, and PWA foundation is retained.
+Phase 3 adds member search, details, editing, account-status management, and member creation to the Phase 1 React + TypeScript foundation and Phase 2 Supabase authentication/RBAC. The Arabic/English, RTL/LTR, theme, and PWA foundation is retained.
 
 ## Local setup
 
@@ -19,7 +19,13 @@ Never put a `service_role` or secret key in a `VITE_*` variable, source file, or
 
 ## Supabase configuration and migrations
 
-The Supabase CLI configuration is in `supabase/config.toml`; the Phase 2 schema and policies are in `supabase/migrations/20261127103000_phase2_auth_rbac.sql`.
+The Supabase CLI configuration is in `supabase/config.toml`. Database changes are versioned in:
+
+- Phase 2 auth/RBAC: `supabase/migrations/20261127103000_phase2_auth_rbac.sql`
+- Phase 3 member management: `supabase/migrations/20261127114000_phase3_members.sql`
+- Phase 3 RPC ambiguity fix: `supabase/migrations/20261127123900_phase3_fix_get_members_role_ambiguity.sql`
+- Phase 3 RPC return-type fix: `supabase/migrations/20261127124000_phase3_cast_auth_email_for_rpcs.sql`
+- Phase 4 subscriptions: `supabase/migrations/20261127130000_phase4_subscriptions.sql`
 
 Install the Supabase CLI using its official instructions, then from the project root:
 
@@ -29,7 +35,9 @@ npx supabase link --project-ref YOUR_PROJECT_REF
 npx supabase db push
 ```
 
-Review the migration before applying it to a production project. It creates `profiles`, `roles`, `permissions`, `user_roles`, and `role_permissions`, seeds the initial roles/permissions, installs the auth-user profile/member-role trigger, and enables RLS. The migration has not been applied to a live project as none is configured in this workspace.
+Review each migration before applying it to a production project. Apply Phase 2 before Phase 3, then Phase 4; `supabase db push` applies pending migrations in order, including the follow-up Phase 3 RPC fixes. Phase 2 creates profiles and RBAC tables, seeds roles/permissions, installs the profile/member-role trigger, and enables RLS. Phase 3 adds account status and permission-checked member RPCs. Follow-up migrations fix a PL/pgSQL variable/column ambiguity and explicitly cast Auth email values to the RPC return type. Phase 4 adds subscription plans and subscription RPCs without changing earlier migrations. The Phase 3 migrations do not create a second members table.
+
+If applying through Supabase Dashboard → SQL Editor, run the full Phase 2 migration first when it has not already been applied, then run the full Phase 3 migration and both Phase 3 RPC fixes in order, followed by the Phase 4 migration. A manual SQL Editor run does not necessarily register the version in the Supabase CLI migration history; reconcile migration history before a later CLI `db push`.
 
 ## Authentication flows
 
@@ -64,7 +72,29 @@ The stable role keys are `owner`, `admin`, and `member`. The migration seeds all
 
 RLS restricts profile reads/updates to the user or Owner; column grants allow profile updates only to `full_name`, `phone`, and `avatar_url`. Role assignments and permission mappings are read-only through table APIs. Owner management uses security-definer RPCs with an empty `search_path`, explicit caller checks, and input allowlists. Owner assignments are excluded from the management UI and protected by database triggers; direct clients cannot insert or delete role assignments. The last Owner cannot be removed.
 
-The application has no subscription/payment/member-management data tables in this phase. Their permission keys are seeded for future phases; those keys do not create the corresponding business features.
+There is no separate members table; member records remain in `profiles`. Payment tables and payment processing are not part of the subscription phase. The relevant permission keys are seeded for the later payments phase.
+
+## Phase 3 — Members management
+
+- `/admin` is the working dashboard and member-management workspace. Search, filters, pagination, create-member form, and selected member details/edit/status actions are available from this page without navigating away. `/admin/members` remains an alias to the same workspace.
+- The list server-side searches/filters/paginates member profiles, including names, phone numbers, emails, roles, statuses, and join dates.
+- `/admin/members/new` requires `members.create`; `/admin/members/:id` requires the existing parent `members.view` permission. Editing/status changes require `members.update`.
+- The database remains the authorization boundary: member list/detail/update/status operations use RPCs that independently check permissions. Email and roles are read-only on the detail page; account creation always uses the existing Auth-user trigger to assign Member.
+- Account statuses (`active`, `suspended`, `deactivated`) are administrative metadata only. They do **not** prevent Supabase Auth login.
+- Member creation depends on Supabase Auth email confirmation. If confirmation is disabled, Supabase returns a session for the new account; the app immediately signs it out locally, and the administrator must sign in again.
+- There is no hard-delete action, and the seeded `members.delete` permission remains unused. Deactivation is the supported removal action in this phase; permanent Auth/profile deletion requires a secure server-side process in a later phase.
+- Apply `20261127114000_phase3_members.sql` after Phase 2. See [tests/database/phase3-manual-test-plan.md](./tests/database/phase3-manual-test-plan.md) for role, RPC, RLS, and email-confirmation checks.
+
+## Phase 4 — Subscriptions
+
+- Adds subscription plan management at `/admin/plans`, including create/edit and deactivate/reactivate actions. Plans are never hard-deleted.
+- Adds the admin subscription list at `/admin/subscriptions`, creation at `/admin/subscriptions/new`, detail and renewal/cancellation actions at `/admin/subscriptions/:id`, and per-member history at `/admin/subscriptions/member/:memberId`.
+- Members can view only their own history at `/member/subscriptions`. All admin actions are guarded by the corresponding `subscriptions.view`, `subscriptions.create`, `subscriptions.renew`, or `subscriptions.cancel` permission in both routes/UI and database RPCs.
+- Each subscription captures the plan name, price, and duration at creation, so editing a plan affects future subscriptions only.
+- Subscription dates use an exclusive end boundary: `end_date = start_date + duration_days`, and the subscription is active only while the current date is before that boundary. Renewing an unexpired subscription begins at its previous end boundary; renewing an expired subscription begins today.
+- Creating an overlapping subscription requires a confirmation. Confirming ends an already-started period at the new start boundary, or records a not-yet-started overlapping period as cancelled; the database serializes changes per member and rejects unconfirmed overlaps.
+- The database derives `expired` status in list/detail/history RPCs and includes a permission-checked `refresh_subscription_statuses()` RPC to persist expired statuses. No payment processing, refunds, or hard deletion is included.
+- Apply `20261127130000_phase4_subscriptions.sql` after Phases 2 and 3. The migration enables RLS, serves subscription reads through permission-checked RPCs (with own-row/admin RLS as defense in depth), permission-gates plan reads, revokes direct client writes, and routes all changes through `SECURITY DEFINER` RPCs. Run [tests/database/phase4-manual-test-plan.md](./tests/database/phase4-manual-test-plan.md) against a disposable project before production approval.
 
 ## Testing and verification
 
@@ -75,7 +105,7 @@ Commands:
 - `npm run lint`
 - `npm run build`
 
-Unit tests cover form schemas, rejection of role fields in signup/profile input, authorization decisions, session restoration/subscription cleanup, and local logout scope. Database behavior requires a configured Supabase project; see [tests/database/phase2-manual-test-plan.md](./tests/database/phase2-manual-test-plan.md) for a repeatable RLS, trigger, and bootstrap test plan.
+Unit tests cover auth/member/subscription form schemas, rejection of role fields in signup/profile input, member-filter normalization, subscription end/status/renewal date rules, authorization decisions, session restoration/subscription cleanup, and local logout scope. Database behavior requires a configured Supabase project; see the Phase 2, Phase 3, and [Phase 4](./tests/database/phase4-manual-test-plan.md) manual plans for repeatable RLS, trigger, RPC, and workflow tests.
 
 ## Troubleshooting
 
