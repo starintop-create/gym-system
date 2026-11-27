@@ -1,0 +1,230 @@
+{
+  "common": {
+    "brand": "Gym Management",
+    "footer": "Development preview — Phase 2",
+    "loading": "Loading…",
+    "authorizationUnavailable": "Access could not be verified. Please try again.",
+    "roleManagement": "Role management",
+    "profile": "My profile",
+    "language": {
+      "ar": "العربية",
+      "en": "English",
+      "switch": "Change language"
+    },
+    "theme": {
+      "dark": "Dark mode",
+      "light": "Light mode",
+      "switchToDark": "Switch to dark mode",
+      "switchToLight": "Switch to light mode"
+    },
+    "adminPlaceholder": {
+      "title": "Admin Panel",
+      "description": "The route is protected. The operational dashboard will be developed in a later phase."
+    },
+    "memberPlaceholder": {
+      "title": "Member Portal",
+      "description": "The route is protected. Member services will be developed in a later phase."
+    }
+  },
+  "home": {
+    "eyebrow": "Phase 2 · Secure access foundation",
+    "welcome": "Welcome to Gym Management",
+    "description": "A unified workspace for managing the gym and connecting with its members. This is a development preview of the application foundation.",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "destinations": "Explore the application",
+    "destinationsDescription": "Choose an interface to open its preview page.",
+    "admin": {
+      "title": "Admin Panel",
+      "description": "A dedicated workspace for managing gym operations and monitoring daily activity.",
+      "action": "Open admin preview"
+    },
+    "member": {
+      "title": "Member Portal",
+      "description": "A responsive mobile-first experience for gym member services.",
+      "action": "Open member preview"
+    }
+  },
+  "auth": {
+    "loading": "Restoring your session…",
+    "submitting": "Please wait…",
+    "logout": "Sign out",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password"
+    },
+    "validation": {
+      "invalid": "Please check this field.",
+      "required": "This field is required.",
+      "fullName": "Enter a name between 2 and 120 characters.",
+      "phone": "Enter a valid phone number.",
+      "email": "Enter a valid email address.",
+      "password": "Password must be between 8 and 72 characters.",
+      "passwordMismatch": "Passwords do not match."
+    },
+    "errors": {
+      "configuration": "Authentication is not configured. Set the Supabase URL and anon key in your local environment.",
+      "sessionRestore": "Your session could not be restored. Sign in again or refresh the page.",
+      "duplicateEmail": "An account with this email already exists. Try signing in instead.",
+      "invalidCredentials": "The email or password is incorrect.",
+      "emailNotConfirmed": "Confirm your email before signing in.",
+      "weakPassword": "Choose a stronger password.",
+      "expiredRecovery": "This password recovery link is invalid or has expired. Request a new link.",
+      "rateLimit": "Too many attempts. Please wait before trying again.",
+      "network": "A network error occurred. Check your connection and try again.",
+      "generic": "The request could not be completed. Please try again."
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Sign in to continue to your gym account.",
+      "submit": "Sign in",
+      "forgotPassword": "Forgot password?",
+      "noAccount": "New to the gym?",
+      "register": "Create an account"
+    },
+    "register": {
+      "title": "Create your member account",
+      "description": "Register to access the member portal. New accounts are assigned the Member role.",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "confirmationSent": "Check your email for a confirmation link. Your account is not signed in until you confirm it."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "description": "Enter your email and we will send recovery instructions if an account is eligible.",
+      "submit": "Send recovery email",
+      "genericSuccess": "If an account matches that email, password recovery instructions will be sent."
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "description": "Set a new password for your account.",
+      "submit": "Update password"
+    }
+  },
+  "profile": {
+    "loading": "Loading your profile…",
+    "title": "My profile",
+    "description": "View and update your basic account details.",
+    "email": "Email",
+    "emailReadOnly": "Email changes are not available here.",
+    "fullName": "Full name",
+    "phone": "Phone number",
+    "saving": "Saving…",
+    "save": "Save profile",
+    "saved": "Your profile has been updated.",
+    "saveFailed": "Your profile could not be updated. Please try again.",
+    "missingProfile": "Your profile could not be loaded. Contact the gym owner for help.",
+    "validation": {
+      "invalid": "Please check this field.",
+      "full_name": "Enter a name between 2 and 120 characters.",
+      "phone": "Enter a valid phone number."
+    }
+  },
+  "roles": {
+    "loading": "Loading role settings…",
+    "title": "Role management",
+    "description": "Manage Admin access and the permissions available to the Admin role. Owner privileges are protected.",
+    "roleNames": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "roleDescriptions": {
+      "owner": "Full control. This protected role can only be initialized through the trusted database process.",
+      "admin": "Access is limited to the permissions selected by the Owner.",
+      "member": "Standard member access; no administrative permissions."
+    },
+    "protected": "Protected",
+    "roleMissing": "This role is missing from the database.",
+    "sections": "Role management sections",
+    "accountsTab": "Accounts",
+    "permissionsTab": "Admin permissions",
+    "accountsTitle": "Gym accounts",
+    "noAccounts": "No eligible accounts are available yet.",
+    "noPhone": "No phone number",
+    "assignAdmin": "Assign Admin",
+    "removeAdmin": "Remove Admin",
+    "confirmAssignAdmin": "Assign the Admin role to {{name}}?",
+    "confirmRemoveAdmin": "Remove the Admin role from {{name}}?",
+    "adminAssigned": "Admin access was assigned.",
+    "adminRemoved": "Admin access was removed.",
+    "permissionsTitle": "Admin permission matrix",
+    "adminPermissionDescription": "Select the permissions available to every Admin account. Owner-only capabilities cannot be granted here.",
+    "confirmSavePermissions": "Save these Admin permission changes?",
+    "savePermissions": "Save permissions",
+    "resetChanges": "Discard changes",
+    "saving": "Saving…",
+    "permissionsSaved": "Admin permissions were updated.",
+    "loadFailed": "Role settings could not be loaded. Verify the migration is applied and your Owner access is active.",
+    "saveFailed": "The change could not be saved. Please try again.",
+    "features": {
+      "members": "Members",
+      "subscriptions": "Subscriptions",
+      "payments": "Payments",
+      "announcements": "Announcements",
+      "notifications": "Notifications",
+      "roles": "Roles",
+      "permissions": "Permissions",
+      "reports": "Reports",
+      "audit_logs": "Audit logs",
+      "settings": "Settings"
+    },
+    "permissionNames": {
+      "members_view": "View members",
+      "members_create": "Create members",
+      "members_update": "Update members",
+      "members_delete": "Delete members",
+      "subscriptions_view": "View subscriptions",
+      "subscriptions_create": "Create subscriptions",
+      "subscriptions_renew": "Renew subscriptions",
+      "subscriptions_cancel": "Cancel subscriptions",
+      "payments_view": "View payments",
+      "payments_create": "Create payments",
+      "announcements_view": "View announcements",
+      "announcements_create": "Create announcements",
+      "announcements_update": "Update announcements",
+      "announcements_delete": "Delete announcements",
+      "notifications_view": "View notifications",
+      "notifications_manage": "Manage notifications",
+      "roles_view": "View roles",
+      "roles_manage": "Manage roles",
+      "permissions_view": "View permissions",
+      "permissions_manage": "Manage permissions",
+      "reports_view": "View reports",
+      "audit_logs_view": "View audit logs",
+      "settings_view": "View settings",
+      "settings_manage": "Manage settings"
+    },
+    "permissionDescriptions": {
+      "members_view": "Access member records and lists.",
+      "members_create": "Add member records.",
+      "members_update": "Edit member records.",
+      "members_delete": "Remove member records.",
+      "subscriptions_view": "View subscription records.",
+      "subscriptions_create": "Create subscription records.",
+      "subscriptions_renew": "Renew existing subscriptions.",
+      "subscriptions_cancel": "Cancel subscriptions.",
+      "payments_view": "View payment records.",
+      "payments_create": "Create payment records.",
+      "announcements_view": "Read gym announcements.",
+      "announcements_create": "Publish announcements.",
+      "announcements_update": "Edit announcements.",
+      "announcements_delete": "Remove announcements.",
+      "notifications_view": "View notifications.",
+      "notifications_manage": "Manage notification delivery.",
+      "roles_view": "View role definitions.",
+      "roles_manage": "Manage role assignments.",
+      "permissions_view": "View permission definitions.",
+      "permissions_manage": "Change role permissions.",
+      "reports_view": "Open gym reports.",
+      "audit_logs_view": "Review audit history.",
+      "settings_view": "View gym settings.",
+      "settings_manage": "Change gym settings."
+    }
+  }
+}
